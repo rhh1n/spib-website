@@ -1522,3 +1522,80 @@ footer {
     padding: 22px;
   }
 }
+
+/* CUSTOMER REVIEW PHOTO UPLOAD */
+
+.review-photo-input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.review-photo-input::file-selector-button {
+  padding: 9px 13px;
+  margin-right: 12px;
+  border: none;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #000000;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.photo-optional {
+  color: #999999;
+  font-size: 11px;
+}
+
+.review-photo-hint,
+.review-photo-selected {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #999999;
+}
+
+.review-photo-selected {
+  color: #b8e5bd;
+}
+
+/* CUSTOMER PHOTO INSIDE REVIEW CARD */
+
+.customer-review-photo {
+  width: 100%;
+  margin: 18px 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #171717;
+}
+
+.customer-review-photo img {
+  display: block;
+  width: 100%;
+  max-height: 350px;
+  object-fit: contain;
+  border-radius: 8px;
+  transition: transform 0.35s ease;
+}
+
+.customer-review-photo:hover img {
+  transform: scale(1.025);
+}
+
+/* MOBILE PHOTO UPLOAD */
+
+@media (max-width: 600px) {
+  .review-photo-input {
+    padding: 11px;
+    font-size: 12px;
+  }
+
+  .customer-review-photo img {
+    max-height: 280px;
+  }
+}

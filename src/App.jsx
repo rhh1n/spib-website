@@ -24,6 +24,7 @@ function App() {
   const [reviewName, setReviewName] = useState("");
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewFeedback, setReviewFeedback] = useState("");
+  const [reviewPhoto, setReviewPhoto] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
@@ -84,7 +85,37 @@ function App() {
 
   const closeMenu = () => setMenuOpen(false);
 
-  // SUBMIT CUSTOMER REVIEW
+  // CUSTOMER PHOTO SELECTION
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+
+    setReviewError("");
+    setReviewPhoto(null);
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setReviewError("Please select a JPG, PNG or WEBP image.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setReviewError("Photo size must be 5 MB or less.");
+      event.target.value = "";
+      return;
+    }
+
+    setReviewPhoto(file);
+  };
+
+  // SUBMIT CUSTOMER REVIEW AND PHOTO
   const handleReviewSubmit = async (event) => {
     event.preventDefault();
 
@@ -111,32 +142,92 @@ function App() {
 
     setReviewSubmitting(true);
 
-    const { data, error } = await supabase
-      .from("reviews")
-      .insert([
-        {
-          name,
-          rating: reviewRating,
-          feedback,
-        },
-      ])
-      .select()
-      .single();
+    let photoUrl = null;
+    let uploadedFilePath = null;
 
-    setReviewSubmitting(false);
+    try {
+      // UPLOAD PHOTO IF CUSTOMER SELECTED ONE
+      if (reviewPhoto) {
+        const extensionMap = {
+          "image/jpeg": "jpg",
+          "image/png": "png",
+          "image/webp": "webp",
+        };
 
-    if (error) {
-      console.error("Review submission error:", error.message);
-      setReviewError("Unable to submit your review. Please try again.");
-      return;
+        const extension = extensionMap[reviewPhoto.type];
+
+        const fileName = `${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2)}.${extension}`;
+
+        uploadedFilePath = fileName;
+
+        const { error: uploadError } = await supabase.storage
+          .from("review-photos")
+          .upload(fileName, reviewPhoto, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: reviewPhoto.type,
+          });
+
+        if (uploadError) {
+          throw new Error(uploadError.message);
+        }
+
+        const { data: publicUrlData } = supabase.storage
+          .from("review-photos")
+          .getPublicUrl(fileName);
+
+        photoUrl = publicUrlData.publicUrl;
+      }
+
+      // SAVE REVIEW IN DATABASE
+      const { data, error } = await supabase
+        .from("reviews")
+        .insert([
+          {
+            name,
+            rating: reviewRating,
+            feedback,
+            photo_url: photoUrl,
+          },
+        ])
+        .select()
+        .single();
+
+      if (error) {
+        // REMOVE UPLOADED PHOTO IF REVIEW SAVE FAILS
+        if (uploadedFilePath) {
+          await supabase.storage
+            .from("review-photos")
+            .remove([uploadedFilePath]);
+        }
+
+        throw new Error(error.message);
+      }
+
+      setReviews((previousReviews) => [data, ...previousReviews]);
+
+      setReviewName("");
+      setReviewRating(0);
+      setReviewFeedback("");
+      setReviewPhoto(null);
+
+      const photoInput = document.getElementById("review-photo");
+      if (photoInput) photoInput.value = "";
+
+      setReviewSuccess(
+        "Thank you! Your review has been submitted successfully."
+      );
+    } catch (error) {
+      console.error("Review submission error:", error);
+
+      setReviewError(
+        "Unable to submit your review. Please try again."
+      );
+    } finally {
+      setReviewSubmitting(false);
     }
-
-    setReviews((previousReviews) => [data, ...previousReviews]);
-
-    setReviewName("");
-    setReviewRating(0);
-    setReviewFeedback("");
-    setReviewSuccess("Thank you! Your review has been submitted successfully.");
   };
 
   const closeReviewForm = () => {
@@ -213,30 +304,18 @@ function App() {
       {isLoading && (
         <div className="loading-screen">
           <div className="loading-content">
-            <img
-              src={spibLogo}
-              alt="SPIB.CO"
-              className="loading-logo"
-            />
-
-            <p className="loading-tagline">
-              WEAR YOUR STORY.
-            </p>
-
+            <img src={spibLogo} alt="SPIB.CO" className="loading-logo" />
+            <p className="loading-tagline">WEAR YOUR STORY.</p>
             <div className="loading-line">
               <div className="loading-line-progress"></div>
             </div>
-
-            <p className="loading-caption">
-              CREATING YOUR EXPERIENCE
-            </p>
+            <p className="loading-caption">CREATING YOUR EXPERIENCE</p>
           </div>
         </div>
       )}
 
       {/* NAVBAR */}
       <nav className="navbar">
-
         <a href="#home" className="logo" onClick={closeMenu}>
           <img src={spibLogo} alt="SPIB.CO Logo" />
         </a>
@@ -258,7 +337,6 @@ function App() {
           <a href="#services" onClick={closeMenu}>SERVICES</a>
           <a href="#about" onClick={closeMenu}>ABOUT</a>
           <a href="#contact" onClick={closeMenu}>CONTACT</a>
-
           <a
             href={instagram}
             target="_blank"
@@ -268,29 +346,24 @@ function App() {
             INSTAGRAM ↗
           </a>
         </div>
-
       </nav>
 
       {/* HERO */}
       <section className="hero" id="home">
         <div className="reveal">
           <p className="eyebrow">CUSTOM PRINTING STUDIO</p>
-
           <h1>
             WEAR YOUR<br />
             <span>STORY.</span>
           </h1>
-
           <p className="hero-description">
             Your ideas. Our creativity.
             <br />
             Premium custom printing made for you.
           </p>
-
           <a href="#showcase" className="main-button">
             EXPLORE OUR WORK
           </a>
-
           <p className="hero-bottom">
             QUALITY · CREATIVITY · IDENTITY
           </p>
@@ -301,7 +374,6 @@ function App() {
       <section className="intro reveal" id="about">
         <p className="eyebrow">WELCOME TO SPIB.CO</p>
         <h2>MORE THAN JUST A T-SHIRT.</h2>
-
         <p>
           We bring your ideas to life through custom T-shirt printing,
           personalised designs and premium logo printing.
@@ -322,13 +394,8 @@ function App() {
           {works.map((work) => (
             <div className="work-card reveal" key={work.number}>
               <div className="work-image">
-                <img
-                  src={work.image}
-                  alt={work.title}
-                  loading="lazy"
-                />
+                <img src={work.image} alt={work.title} loading="lazy" />
               </div>
-
               <div className="work-info">
                 <span>{work.number}</span>
                 <h3>{work.title}</h3>
@@ -343,7 +410,6 @@ function App() {
         <div className="reveal">
           <p className="eyebrow">THE SPIB DIFFERENCE</p>
           <h2>WHY CHOOSE SPIB?</h2>
-
           <p className="section-description">
             Every detail matters. We focus on making your ideas wearable.
           </p>
@@ -373,13 +439,11 @@ function App() {
             <h3>CUSTOM T-SHIRTS</h3>
             <p>Turn your ideas and designs into wearable creations.</p>
           </div>
-
           <div className="service-card reveal">
             <span className="service-number">02</span>
             <h3>LOGO PRINTING</h3>
             <p>Custom logo printing for brands, businesses and teams.</p>
           </div>
-
           <div className="service-card reveal">
             <span className="service-number">03</span>
             <h3>BULK ORDERS</h3>
@@ -393,7 +457,6 @@ function App() {
         <div className="reveal">
           <p className="eyebrow">SIMPLE & EASY</p>
           <h2>HOW TO ORDER.</h2>
-
           <p className="section-description">
             Your custom printing journey starts with just one message.
           </p>
@@ -426,12 +489,10 @@ function App() {
 
         <div className="review-content">
           <span className="review-quote">“</span>
-
           <p>
             Every order has a story. We would love to make yours
             part of SPIB.CO.
           </p>
-
           <span className="review-caption">
             REAL EXPERIENCES · REAL STORIES
           </span>
@@ -453,13 +514,15 @@ function App() {
         {reviews.length > 0 && (
           <div className="review-summary">
             <div className="review-average">{averageRating}</div>
-
             <div className="review-summary-details">
               <div className="review-stars">
                 {"★".repeat(Math.round(Number(averageRating)))}
                 {"☆".repeat(5 - Math.round(Number(averageRating)))}
               </div>
-              <p>Based on {reviews.length} customer review{reviews.length === 1 ? "" : "s"}</p>
+              <p>
+                Based on {reviews.length} customer review
+                {reviews.length === 1 ? "" : "s"}
+              </p>
             </div>
           </div>
         )}
@@ -484,11 +547,21 @@ function App() {
                   “{review.feedback}”
                 </p>
 
+                {/* CUSTOMER T-SHIRT PHOTO */}
+                {review.photo_url && (
+                  <div className="customer-review-photo">
+                    <img
+                      src={review.photo_url}
+                      alt={`T-shirt shared by ${review.name}`}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+
                 <div className="customer-review-author">
                   <span className="customer-review-avatar">
                     {review.name.charAt(0).toUpperCase()}
                   </span>
-
                   <div>
                     <h3>{review.name}</h3>
                     <span>
@@ -533,7 +606,6 @@ function App() {
 
             <p className="eyebrow">YOUR VOICE MATTERS</p>
             <h2 id="review-modal-title">SHARE YOUR EXPERIENCE.</h2>
-
             <p className="review-modal-description">
               Your feedback helps us make SPIB.CO better.
             </p>
@@ -554,7 +626,6 @@ function App() {
             ) : (
               <form onSubmit={handleReviewSubmit}>
                 <label htmlFor="review-name">YOUR NAME</label>
-
                 <input
                   id="review-name"
                   type="text"
@@ -567,8 +638,11 @@ function App() {
                 />
 
                 <label>YOUR RATING</label>
-
-                <div className="review-star-picker" role="group" aria-label="Select your rating">
+                <div
+                  className="review-star-picker"
+                  role="group"
+                  aria-label="Select your rating"
+                >
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       type="button"
@@ -584,7 +658,6 @@ function App() {
                 </div>
 
                 <label htmlFor="review-feedback">YOUR EXPERIENCE</label>
-
                 <textarea
                   id="review-feedback"
                   placeholder="Tell us about your experience with SPIB.CO..."
@@ -600,6 +673,30 @@ function App() {
                   {reviewFeedback.length}/1000 characters
                 </p>
 
+                {/* CUSTOMER PHOTO UPLOAD */}
+                <label htmlFor="review-photo">
+                  UPLOAD YOUR T-SHIRT PHOTO
+                  <span className="photo-optional"> (OPTIONAL)</span>
+                </label>
+
+                <input
+                  id="review-photo"
+                  className="review-photo-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoChange}
+                />
+
+                <p className="review-photo-hint">
+                  JPG, PNG or WEBP · Maximum 5 MB
+                </p>
+
+                {reviewPhoto && (
+                  <p className="review-photo-selected">
+                    ✓ Selected: {reviewPhoto.name}
+                  </p>
+                )}
+
                 {reviewError && (
                   <p className="review-error">{reviewError}</p>
                 )}
@@ -609,11 +706,14 @@ function App() {
                   className="review-submit-button"
                   disabled={reviewSubmitting}
                 >
-                  {reviewSubmitting ? "SUBMITTING..." : "SUBMIT REVIEW"}
+                  {reviewSubmitting
+                    ? "SUBMITTING..."
+                    : "SUBMIT REVIEW"}
                 </button>
 
                 <p className="review-privacy-note">
-                  Your review will be visible to everyone visiting SPIB.CO.
+                  Your review and uploaded photo will be visible to everyone
+                  visiting SPIB.CO.
                 </p>
               </form>
             )}
@@ -636,7 +736,6 @@ function App() {
           >
             WHATSAPP – 1
           </a>
-
           <a
             href={whatsapp2}
             target="_blank"
@@ -666,11 +765,7 @@ function App() {
       {/* FOOTER */}
       <footer>
         <a href="#home" className="footer-logo-link">
-          <img
-            src={spibLogo}
-            alt="SPIB.CO"
-            className="footer-logo"
-          />
+          <img src={spibLogo} alt="SPIB.CO" className="footer-logo" />
         </a>
 
         <p className="footer-tagline">WEAR YOUR STORY.</p>
@@ -690,21 +785,11 @@ function App() {
         </div>
 
         <div className="footer-contact">
-          <a
-            href={whatsapp1}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href={whatsapp1} target="_blank" rel="noopener noreferrer">
             +91 96326 20437
           </a>
-
           <span>·</span>
-
-          <a
-            href={whatsapp2}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href={whatsapp2} target="_blank" rel="noopener noreferrer">
             +91 91487 27378
           </a>
         </div>
@@ -716,7 +801,6 @@ function App() {
 
       {/* FLOATING WHATSAPP */}
       <div className="floating-whatsapp">
-
         {showWhatsApp && (
           <div className="whatsapp-popup">
             <div className="popup-header">
@@ -724,7 +808,6 @@ function App() {
                 <h3>LET'S CONNECT.</h3>
                 <p>Choose any WhatsApp number</p>
               </div>
-
               <button
                 className="popup-close"
                 onClick={() => setShowWhatsApp(false)}
@@ -776,9 +859,7 @@ function App() {
           <span>☏</span>
           ORDER NOW
         </button>
-
       </div>
-
     </div>
   );
 }
