@@ -330,12 +330,12 @@ function App() {
       {/* ABOUT */}
       <section className="intro reveal" id="about">
         <p className="eyebrow">WELCOME TO SPIB.CO</p>
-        <h2>YOUR IDEAS. OUR PRINT. YOUR STATEMENT.</h2>
+        <h2>MORE THAN JUST A T-SHIRT.</h2>
         <p>
-          Not just printing T-shirts — we're turning creativity into
-          something you can wear. From bold custom designs to
-          personalised prints, every piece is made to stand out
-          and tell your story.
+           We bring your ideas to life through custom T-shirt printing,
+          personalised designs and premium logo printing.
+          From individual creations to large bulk orders,
+          we make every print meaningful.
         </p>
       </section>
 
