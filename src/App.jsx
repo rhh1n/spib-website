@@ -1,9 +1,9 @@
-
 import { useState, useEffect } from "react";
 import { supabase } from "./supabaseClient";
 import spibLogo from "./assets/spib-logo.png";
 import work1 from "./assets/works/work1.png";
 import work2 from "./assets/works/work2.png";
+import work3 from "./assets/works/work3.png";
 import "./App.css";
 
 const whatsapp1 =
@@ -244,57 +244,11 @@ function App() {
         ).toFixed(1)
       : "0.0";
 
+  // WORK GALLERY
   const works = [
-    { image: work1, title: "CUSTOM CREATIONS", number: "01" },
-    { image: work2, title: "PREMIUM PRINTS", number: "02" },
-  ];
-
-  const reasons = [
-    {
-      number: "01",
-      title: "QUALITY PRINTS",
-      description:
-        "Clean, detailed prints made to bring your designs to life.",
-    },
-    {
-      number: "02",
-      title: "YOUR OWN DESIGN",
-      description:
-        "Bring your own ideas or let us help create something unique.",
-    },
-    {
-      number: "03",
-      title: "MADE FOR EVERYONE",
-      description:
-        "Custom printing for individuals, colleges, teams and brands.",
-    },
-  ];
-
-  const steps = [
-    {
-      number: "01",
-      title: "SHARE YOUR IDEA",
-      description:
-        "Tell us what you want to print and share your design.",
-    },
-    {
-      number: "02",
-      title: "DISCUSS YOUR ORDER",
-      description:
-        "Connect with us to discuss your requirements and details.",
-    },
-    {
-      number: "03",
-      title: "WE CREATE",
-      description:
-        "We prepare your custom print with care and attention.",
-    },
-    {
-      number: "04",
-      title: "GET YOUR ORDER",
-      description:
-        "Your custom creation is ready for delivery.",
-    },
+    { image: work1, title: "", number: "" },
+    { image: work2, title: "", number: "" },
+    { image: work3, title: "", number: "" },
   ];
 
   return (
@@ -305,7 +259,7 @@ function App() {
         <div className="loading-screen">
           <div className="loading-content">
             <img src={spibLogo} alt="SPIB.CO" className="loading-logo" />
-            <p className="loading-tagline">WEAR YOUR STORY.</p>
+            <p className="loading-tagline">WEAR YOUR STORY</p>
             <div className="loading-line">
               <div className="loading-line-progress"></div>
             </div>
@@ -353,8 +307,8 @@ function App() {
         <div className="reveal">
           <p className="eyebrow">CUSTOM PRINTING STUDIO</p>
           <h1>
-            WEAR YOUR<br />
-            <span>STORY.</span>
+            WEAR YOUR STORY<br />
+            <span></span>
           </h1>
           <p className="hero-description">
             Your ideas. Our creativity.
@@ -386,8 +340,8 @@ function App() {
       <section className="showcase" id="showcase">
         <div className="reveal">
           <p className="eyebrow">OUR CREATIONS</p>
-          <h2>MADE TO BE SEEN.</h2>
-          <p>Every design has a story. Here are some of ours.</p>
+          <h2>MADE TO BE SEEN</h2>
+          <p>Every design has a story. </p>
         </div>
 
         <div className="work-grid">
@@ -400,27 +354,6 @@ function App() {
                 <span>{work.number}</span>
                 <h3>{work.title}</h3>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* WHY CHOOSE SPIB */}
-      <section className="why-section" id="why">
-        <div className="reveal">
-          <p className="eyebrow">THE SPIB DIFFERENCE</p>
-          <h2>WHY CHOOSE SPIB?</h2>
-          <p className="section-description">
-            Every detail matters. We focus on making your ideas wearable.
-          </p>
-        </div>
-
-        <div className="reason-grid">
-          {reasons.map((reason) => (
-            <div className="reason-card reveal" key={reason.number}>
-              <span className="reason-number">{reason.number}</span>
-              <h3>{reason.title}</h3>
-              <p>{reason.description}</p>
             </div>
           ))}
         </div>
@@ -452,46 +385,16 @@ function App() {
         </div>
       </section>
 
-      {/* HOW TO ORDER */}
-      <section className="order-process" id="order">
-        <div className="reveal">
-          <p className="eyebrow">SIMPLE & EASY</p>
-          <h2>HOW TO ORDER.</h2>
-          <p className="section-description">
-            Your custom printing journey starts with just one message.
-          </p>
-        </div>
-
-        <div className="steps-grid">
-          {steps.map((step) => (
-            <div className="step-card reveal" key={step.number}>
-              <span className="step-number">{step.number}</span>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
-            </div>
-          ))}
-        </div>
-
-        <a
-          href={whatsapp1}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="main-button"
-        >
-          START YOUR ORDER
-        </a>
-      </section>
-
       {/* CUSTOMER STORIES */}
       <section className="reviews-section reveal" id="reviews">
         <p className="eyebrow">YOUR EXPERIENCE MATTERS</p>
         <h2>MADE WITH YOU IN MIND.</h2>
 
         <div className="review-content">
-          <span className="review-quote">“</span>
+          <span className="review-quote"></span>
           <p>
-            Every order has a story. We would love to make yours
-            part of SPIB.CO.
+            Every order has a story.
+            We would love to make yours part of SPIB.CO
           </p>
           <span className="review-caption">
             REAL EXPERIENCES · REAL STORIES
@@ -713,7 +616,7 @@ function App() {
 
                 <p className="review-privacy-note">
                   Your review and uploaded photo will be visible to everyone
-                  visiting SPIB.CO.
+                  visiting SPIB.CO
                 </p>
               </form>
             )}
@@ -725,7 +628,7 @@ function App() {
       <section className="contact reveal" id="contact">
         <p className="eyebrow">LET'S CREATE SOMETHING</p>
         <h2>HAVE AN IDEA?</h2>
-        <p>Let's bring it to life with SPIB.CO.</p>
+        <p>Let's bring it to life with SPIB.CO</p>
 
         <div className="whatsapp-options">
           <a
@@ -734,7 +637,7 @@ function App() {
             rel="noopener noreferrer"
             className="main-button"
           >
-            WHATSAPP – 1
+            WhatsApp – 1
           </a>
           <a
             href={whatsapp2}
@@ -742,7 +645,7 @@ function App() {
             rel="noopener noreferrer"
             className="main-button"
           >
-            WHATSAPP – 2
+            WhatsApp – 2
           </a>
         </div>
 
@@ -768,7 +671,7 @@ function App() {
           <img src={spibLogo} alt="SPIB.CO" className="footer-logo" />
         </a>
 
-        <p className="footer-tagline">WEAR YOUR STORY.</p>
+        <p className="footer-tagline">WEAR YOUR STORY</p>
 
         <div className="footer-links">
           <a href="#home">HOME</a>
@@ -795,7 +698,7 @@ function App() {
         </div>
 
         <p className="copyright">
-          © 2026 SPIB.CO. ALL RIGHTS RESERVED.
+          spib.co
         </p>
       </footer>
 
@@ -825,7 +728,7 @@ function App() {
             >
               <span>01</span>
               <div>
-                <strong>WHATSAPP 1</strong>
+                <strong>WhatsApp 1</strong>
                 <p>+91 96326 20437</p>
               </div>
               <span>↗</span>
@@ -839,14 +742,14 @@ function App() {
             >
               <span>02</span>
               <div>
-                <strong>WHATSAPP 2</strong>
+                <strong>WhatsApp 2</strong>
                 <p>+91 91487 27378</p>
               </div>
               <span>↗</span>
             </a>
 
             <p className="popup-footer">
-              SPIB.CO · WEAR YOUR STORY.
+              SPIB.CO · WEAR YOUR STORY
             </p>
           </div>
         )}
