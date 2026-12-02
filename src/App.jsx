@@ -6,6 +6,7 @@ import work1 from "./assets/works/work1.png";
 import work2 from "./assets/works/work2.png";
 import work3 from "./assets/works/work3.png";
 import work4 from "./assets/works/work4.png";
+import work5 from "./assets/works/work5.png";
 import "./App.css";
 
 const whatsapp1 =
@@ -247,12 +248,13 @@ function App() {
       : "0.0";
 
   // WORK GALLERY
-  const works = [
-    { image: work1, title: "", number: "" },
-    { image: work2, title: "", number: "" },
-    { image: work3, title: "", number: "" },
-    { image: work4, title: "", number: "" },
-  ];
+const works = [
+  { image: work1, title: "", number: "" },
+  { image: work2, title: "", number: "" },
+  { image: work3, title: "", number: "" },
+  { image: work4, title: "", number: "" },
+  { image: work5, title: "", number: "" },
+];
 
   return (
     <div className="website">

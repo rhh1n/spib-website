@@ -1599,3 +1599,17 @@ footer {
     max-height: 280px;
   }
 }
+/* CENTER THE 5TH WORK IMAGE */
+.work-card:nth-child(5) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 50%;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .work-card:nth-child(5) {
+    grid-column: 1 / -1;
+    width: 70%;
+  }
+}
