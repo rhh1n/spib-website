@@ -1,9 +1,11 @@
+
 import { useState, useEffect } from "react";
 import { supabase } from "./supabaseClient";
 import spibLogo from "./assets/spib-logo.png";
 import work1 from "./assets/works/work1.png";
 import work2 from "./assets/works/work2.png";
 import work3 from "./assets/works/work3.png";
+import work4 from "./assets/works/work4.png";
 import "./App.css";
 
 const whatsapp1 =
@@ -249,6 +251,7 @@ function App() {
     { image: work1, title: "", number: "" },
     { image: work2, title: "", number: "" },
     { image: work3, title: "", number: "" },
+    { image: work4, title: "", number: "" },
   ];
 
   return (
@@ -327,12 +330,12 @@ function App() {
       {/* ABOUT */}
       <section className="intro reveal" id="about">
         <p className="eyebrow">WELCOME TO SPIB.CO</p>
-        <h2>MORE THAN JUST A T-SHIRT.</h2>
+        <h2>YOUR IDEAS. OUR PRINT. YOUR STATEMENT.</h2>
         <p>
-          We bring your ideas to life through custom T-shirt printing,
-          personalised designs and premium logo printing.
-          From individual creations to large bulk orders,
-          we make every print meaningful.
+          Not just printing T-shirts — we're turning creativity into
+          something you can wear. From bold custom designs to
+          personalised prints, every piece is made to stand out
+          and tell your story.
         </p>
       </section>
 
@@ -341,14 +344,14 @@ function App() {
         <div className="reveal">
           <p className="eyebrow">OUR CREATIONS</p>
           <h2>MADE TO BE SEEN</h2>
-          <p>Every design has a story. </p>
+          <p>Every design has a story.</p>
         </div>
 
         <div className="work-grid">
-          {works.map((work) => (
-            <div className="work-card reveal" key={work.number}>
+          {works.map((work, index) => (
+            <div className="work-card reveal" key={index}>
               <div className="work-image">
-                <img src={work.image} alt={work.title} loading="lazy" />
+                <img src={work.image} alt="SPIB.CO custom T-shirt printing work" loading="lazy" />
               </div>
               <div className="work-info">
                 <span>{work.number}</span>
@@ -372,11 +375,13 @@ function App() {
             <h3>CUSTOM T-SHIRTS</h3>
             <p>Turn your ideas and designs into wearable creations.</p>
           </div>
+
           <div className="service-card reveal">
             <span className="service-number">02</span>
             <h3>LOGO PRINTING</h3>
             <p>Custom logo printing for brands, businesses and teams.</p>
           </div>
+
           <div className="service-card reveal">
             <span className="service-number">03</span>
             <h3>BULK ORDERS</h3>
@@ -639,6 +644,7 @@ function App() {
           >
             WhatsApp – 1
           </a>
+
           <a
             href={whatsapp2}
             target="_blank"
